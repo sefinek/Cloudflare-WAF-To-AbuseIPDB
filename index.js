@@ -262,14 +262,14 @@ const processData = async () => {
 
 	// Sefinek API
 	if (MAIN.SEFIN_API_REPORTING && MAIN.SEFIN_API_SECRET_TOKEN && MAIN.SEFIN_API_REPORT_SCHEDULE) {
-		new CronJob(MAIN.SEFIN_API_REPORT_SCHEDULE, SefinekAPI, null, true);
+		CronJob.from({ cronTime: MAIN.SEFIN_API_REPORT_SCHEDULE, onTick: SefinekAPI, start: true, waitForCompletion: true });
 	}
 
 	const runSefinekAPI = process.argv.includes('--report-to-sapi');
 	if (runSefinekAPI) await SefinekAPI();
 
 	// Report Schedule
-	new CronJob(MAIN.REPORT_SCHEDULE, processData, null, true);
+	CronJob.from({ cronTime: MAIN.REPORT_SCHEDULE, onTick: processData, start: true, waitForCompletion: true });
 
 	// Ready
 	await logger.webhook(`[${repoSlug}](${repoUrl}) was successfully started!`, 0x59D267);
