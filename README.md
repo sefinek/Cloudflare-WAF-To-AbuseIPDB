@@ -94,6 +94,13 @@ Action: BLOCK | Protocol: HTTP/1.0 (GET) | Endpoint: / | UA: Mozilla/5.0 (Window
 11. That's it! Monitor logs using the `pm2 logs` command.
 
 
+## 🔄 Update
+Run this in the project directory. It downloads the latest version, installs dependencies and restarts the PM2 process. Your `config.js` stays unchanged.
+```bash
+npm run update
+```
+
+
 ## 🔐 Configuration – Required Tokens & IDs
 ### `CLOUDFLARE_ZONE_IDS`
 - Accepts a **string** or an **array** of Zone IDs:
