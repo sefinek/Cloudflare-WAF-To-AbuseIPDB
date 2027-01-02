@@ -174,7 +174,7 @@ const isIPReportedRecently = (event, reportedIPs) => {
 	return reportedIPs.some(entry =>
 		(entry.ip === event.clientIP || entry.rayId === event.rayName) &&
 		knownStatuses.has(entry.status) &&
-		(now - entry.timestamp) < MAIN.IP_REPORT_COOLDOWN
+		((now - entry.timestamp) < MAIN.IP_REPORT_COOLDOWN || Date.parse(event.datetime) <= entry.timestamp)
 	) ? { recentlyReported: true } : { recentlyReported: false };
 };
 
@@ -193,7 +193,7 @@ const processData = async () => {
 	]);
 
 	// Fetch events
-	const reportedIPsSet = new Set(reportedIPs.map(e => e.ip));
+	const attemptedIPs = new Set();
 	const events = await fetchCloudflareEvents(whitelist);
 	if (!events?.length) {
 		return logger.info('No events fetched from Cloudflare. Skipping this cycle.');
@@ -211,7 +211,7 @@ const processData = async () => {
 			isSpecialPurposeIP(clientIP).is ||
 			whitelist.endpoints.includes(clientRequestPath) ||
 			clientRequestPath.length > MAIN.MAX_URL_LENGTH ||
-			reportedIPsSet.has(clientIP) ||
+			attemptedIPs.has(clientIP) ||
 			isIPReportedRecently(event, reportedIPs).recentlyReported
 		) {
 			cycleSkippedCount++;
@@ -221,11 +221,9 @@ const processData = async () => {
 		const categories = event.source === 'l7ddos' ? '4,19' : '19';
 		const result = await reportIP(event, categories, GENERATE_COMMENT(event));
 
-		await logToCSV(event, result.code);
+		attemptedIPs.add(clientIP);
 
-		if (['REPORTED', 'RL_BULK_REPORT', 'READY_FOR_BULK_REPORT'].includes(result.code)) {
-			reportedIPsSet.add(clientIP);
-		}
+		await logToCSV(event, result.code);
 
 		if (result.success) {
 			cycleReportedCount++;
