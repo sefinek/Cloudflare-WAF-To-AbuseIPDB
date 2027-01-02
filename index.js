@@ -187,10 +187,15 @@ const processData = async () => {
 	if (!Array.isArray(ips)) return logger.error(`getServerIPs() returned an invalid result: ${ips}`);
 
 	// Cache
-	const [whitelist, reportedIPs] = await Promise.all([
-		getFilters(),
-		readReportedIPs(),
-	]);
+	let whitelist, reportedIPs;
+	try {
+		[whitelist, reportedIPs] = await Promise.all([
+			getFilters(),
+			readReportedIPs(),
+		]);
+	} catch (err) {
+		return logger.error(`${err.message}. Skipping this cycle.`);
+	}
 
 	// Fetch events
 	const attemptedIPs = new Set();
